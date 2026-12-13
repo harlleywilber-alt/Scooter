@@ -616,10 +616,10 @@ app.get("/api/relatorios/exportar/faturamento", autenticarRequisicao, somenteAdm
 app.get("/api/relatorios/exportar/frota", autenticarRequisicao, somenteAdmin, async (req, res) => {
   try {
     const resumo = await db.obterResumoGeral("todos");
-    let conteudo = "ID;Código;Modelo;Ponto de Distribuição;Bateria (%);Status Atual;Total de Locações;Faturamento Gerado (R$);Gasto com Manutenção (R$);Lucro Líquido (R$)\n";
+    let conteudo = "ID;Código;Modelo;Ponto de Distribuição;Status Atual;Total de Locações;Faturamento Gerado (R$);Gasto com Manutenção (R$);Lucro Líquido (R$)\n";
     resumo.usoPorPatinete.forEach(p => {
       conteudo += [
-        p.id, csv(p.codigo), csv(p.modelo), csv(p.pontoNome), Number(p.bateria) || 0, csv(p.status),
+        p.id, csv(p.codigo), csv(p.modelo), csv(p.pontoNome), csv(p.status),
         p.totalLocacoes, numeroCsv(p.faturamentoGerado), numeroCsv(p.gastoManutencao), numeroCsv(p.lucroLiquido)
       ].join(";") + "\n";
     });

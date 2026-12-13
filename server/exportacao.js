@@ -270,20 +270,19 @@ async function gerarPlanilhaRelatorio(filtro) {
 
   // ----- Aba Frota -----
   const abaFrota = livro.addWorksheet("Frota", { views: [{ state: "frozen", ySplit: 3 }] });
-  definirLarguras(abaFrota, [11, 20, 18, 11, 16, 15, 15, 15, 15]);
-  adicionarTitulo(abaFrota, "Frota — uso no período", periodo, 9);
+  definirLarguras(abaFrota, [11, 20, 18, 16, 15, 15, 15, 15]);
+  adicionarTitulo(abaFrota, "Frota — uso no período", periodo, 8);
   const frota = resumo.usoPorPatinete;
   adicionarTabela(abaFrota, 3, [
     { titulo: "Patinete", campo: "codigo", alinhamento: "center" },
     { titulo: "Modelo", campo: "modelo" },
     { titulo: "Ponto", campo: "pontoNome" },
-    { titulo: "Bateria", campo: "bateria", formato: "0%", alinhamento: "center" },
     { titulo: "Situação atual", campo: "situacao", alinhamento: "center" },
     { titulo: "Locações", campo: "totalLocacoes", alinhamento: "center" },
     { titulo: "Faturamento", campo: "faturamentoGerado", formato: FORMATO_MOEDA, alinhamento: "right" },
     { titulo: "Manutenção", campo: "gastoManutencao", formato: FORMATO_MOEDA, alinhamento: "right" },
     { titulo: "Lucro", campo: "lucroLiquido", formato: FORMATO_MOEDA, alinhamento: "right" }
-  ], frota.map(p => ({ ...p, bateria: (Number(p.bateria) || 0) / 100, situacao: SITUACAO_PATINETE[p.status] || p.status })), {
+  ], frota.map(p => ({ ...p, situacao: SITUACAO_PATINETE[p.status] || p.status })), {
     total: {
       totalLocacoes: somar(frota, "totalLocacoes"), faturamentoGerado: somar(frota, "faturamentoGerado"),
       gastoManutencao: somar(frota, "gastoManutencao"), lucroLiquido: somar(frota, "lucroLiquido")

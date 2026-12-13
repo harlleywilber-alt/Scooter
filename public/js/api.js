@@ -46,16 +46,16 @@ const DADOS_LOCAIS_PADRAO = {
     { id: 3, nome: "Teste", localizacao: "Sem localização" }
   ],
   patinetes: [
-    { id: 1, codigo: "PAT001", modelo: "E-Scooter Pro Max", bateria: 100, status: "livre", pontoId: 2, pontoNome: "Hidrolandia", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
-    { id: 10, codigo: "PAT010", modelo: "E-Scooter Pro Max", bateria: 100, status: "livre", pontoId: 1, pontoNome: "Uni goias", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
-    { id: 2, codigo: "PAT002", modelo: "E-Scooter Pro Max", bateria: 100, status: "livre", pontoId: 2, pontoNome: "Hidrolandia", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
-    { id: 3, codigo: "PAT003", modelo: "E-Scooter Urban", bateria: 90, status: "livre", pontoId: 2, pontoNome: "Hidrolandia", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
-    { id: 4, codigo: "PAT004", modelo: "E-Scooter Urban", bateria: 80, status: "livre", pontoId: 2, pontoNome: "Hidrolandia", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
-    { id: 5, codigo: "PAT005", modelo: "E-Scooter Lite", bateria: 95, status: "livre", pontoId: null, pontoNome: "Sem ponto", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
-    { id: 6, codigo: "PAT006", modelo: "E-Scooter Lite", bateria: 100, status: "livre", pontoId: null, pontoNome: "Sem ponto", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
-    { id: 7, codigo: "PAT007", modelo: "E-Scooter Lite", bateria: 100, status: "livre", pontoId: 3, pontoNome: "Teste", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
-    { id: 8, codigo: "PAT008", modelo: "E-Scooter Urban", bateria: 95, status: "livre", pontoId: 3, pontoNome: "Teste", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
-    { id: 9, codigo: "PAT009", modelo: "E-Scooter Pro Max", bateria: 100, status: "livre", pontoId: 3, pontoNome: "Teste", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null }
+    { id: 1, codigo: "PAT001", modelo: "E-Scooter Pro Max", status: "livre", pontoId: 2, pontoNome: "Hidrolandia", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
+    { id: 10, codigo: "PAT010", modelo: "E-Scooter Pro Max", status: "livre", pontoId: 1, pontoNome: "Uni goias", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
+    { id: 2, codigo: "PAT002", modelo: "E-Scooter Pro Max", status: "livre", pontoId: 2, pontoNome: "Hidrolandia", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
+    { id: 3, codigo: "PAT003", modelo: "E-Scooter Urban", status: "livre", pontoId: 2, pontoNome: "Hidrolandia", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
+    { id: 4, codigo: "PAT004", modelo: "E-Scooter Urban", status: "livre", pontoId: 2, pontoNome: "Hidrolandia", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
+    { id: 5, codigo: "PAT005", modelo: "E-Scooter Lite", status: "livre", pontoId: null, pontoNome: "Sem ponto", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
+    { id: 6, codigo: "PAT006", modelo: "E-Scooter Lite", status: "livre", pontoId: null, pontoNome: "Sem ponto", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
+    { id: 7, codigo: "PAT007", modelo: "E-Scooter Lite", status: "livre", pontoId: 3, pontoNome: "Teste", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
+    { id: 8, codigo: "PAT008", modelo: "E-Scooter Urban", status: "livre", pontoId: 3, pontoNome: "Teste", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null },
+    { id: 9, codigo: "PAT009", modelo: "E-Scooter Pro Max", status: "livre", pontoId: 3, pontoNome: "Teste", cliente: "", telefone: "", pagamento: "", tempo: 0, valorBase: 0, inicio: null }
   ],
   locacoes: [],
   manutencoes: []
@@ -374,7 +374,6 @@ const api = {
         id: ultimoId + i,
         codigo: `PAT${String(ultimoId + i).padStart(3, "0")}`,
         modelo: "E-Scooter Pro Max",
-        bateria: 100,
         status: "livre",
         pontoId: pId,
         pontoNome: pNome,
@@ -535,7 +534,6 @@ const api = {
       p.tempo = 0;
       p.valorBase = 0;
       p.inicio = null;
-      p.bateria = Math.max(10, (p.bateria || 100) - 5);
 
       const loc = locacoes.find(l => l.patineteId === p.id && l.status === "ativa");
       if (loc) {
@@ -603,7 +601,6 @@ const api = {
     const p = patinetes.find(b => b.id === parseInt(patineteId));
     if (p) {
       p.status = "livre";
-      p.bateria = 100;
       salvarStoreLocal("patinetes", patinetes);
     }
     return { mensagem: "Patinete liberado para a frota!" };

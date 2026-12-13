@@ -54,7 +54,7 @@ function calcularMulta(locacao, multaPorMinuto, agoraMs = Date.now()) {
 // CONSULTAS REUTILIZADAS
 // ==========================================
 const SELECT_PATINETE = `
-  SELECT p.id, p.codigo, p.modelo, p.bateria, p.status,
+  SELECT p.id, p.codigo, p.modelo, p.status,
          p.ponto_id AS "pontoId", COALESCE(pt.nome, 'Sem ponto') AS "pontoNome",
          COALESCE(c.nome, '') AS cliente, COALESCE(c.telefone, '') AS telefone,
          COALESCE(l.pagamento, '') AS pagamento, COALESCE(l.tempo_minutos, 0) AS tempo,
@@ -356,7 +356,7 @@ async function removerPatinetes(listaIds) {
 async function atualizarPatinete(id, dados) {
   // Status, cliente e id só mudam pelos fluxos de locação e manutenção
   const tem = campo => Object.prototype.hasOwnProperty.call(dados || {}, campo);
-  const naoPermitidos = Object.keys(dados || {}).filter(campo => !["pontoId", "pontoNome", "modelo", "bateria"].includes(campo));
+  const naoPermitidos = Object.keys(dados || {}).filter(campo => !["pontoId", "pontoNome", "modelo"].includes(campo));
   if (naoPermitidos.length) throw falha(`Campo(s) não editável(is): ${naoPermitidos.join(", ")}.`);
 
   return transacao(async cliente => {
@@ -382,11 +382,6 @@ async function atualizarPatinete(id, dados) {
       const modelo = String(dados.modelo || "").trim();
       if (!modelo || modelo.length > 60 || /[<>]/.test(modelo)) throw falha("Modelo inválido.");
       definir("modelo", modelo);
-    }
-    if (tem("bateria")) {
-      const bateria = Number(dados.bateria);
-      if (!Number.isInteger(bateria) || bateria < 0 || bateria > 100) throw falha("Bateria deve ser um número inteiro entre 0 e 100.");
-      definir("bateria", bateria);
     }
     if (!colunas.length) throw falha("Nenhuma alteração informada.");
 
@@ -496,7 +491,7 @@ async function iniciarLocacoes(patineteIds, cliente, telefone, tempo, valorBase,
 async function finalizarLocacao(patineteId) {
   return transacao(async conexao => {
     const { rows: [patinete] } = await conexao.query(
-      "SELECT id, codigo, status, bateria FROM patinetes WHERE id = $1 FOR UPDATE", [idOuNulo(patineteId)]);
+      "SELECT id, codigo, status FROM patinetes WHERE id = $1 FOR UPDATE", [idOuNulo(patineteId)]);
     if (!patinete) throw falha("Patinete não encontrado");
 
     const { rows: [ativa] } = await conexao.query(
@@ -511,8 +506,7 @@ async function finalizarLocacao(patineteId) {
       "UPDATE locacoes SET multa = $2, data_fim = GREATEST($3::timestamptz, data_inicio), status = 'finalizada' WHERE id = $1",
       [ativa.id, multa, agora.toISOString()]);
 
-    const novaBateria = Math.max(10, (patinete.bateria || 100) - Math.floor(Math.random() * 8 + 5));
-    await conexao.query("UPDATE patinetes SET status = 'livre', bateria = $2 WHERE id = $1", [patinete.id, novaBateria]);
+    await conexao.query("UPDATE patinetes SET status = 'livre' WHERE id = $1", [patinete.id]);
 
     const [patineteAtualizado] = await buscarPatinetes(conexao, [patinete.id]);
     const { rows: [locacao] } = await conexao.query(`${SELECT_LOCACAO} WHERE l.id = $1`, [ativa.id]);
@@ -599,7 +593,7 @@ async function atualizarManutencao(id, dados = {}) {
     if (concluir && atual.patineteId) {
       // Libera o patinete se não houver outra manutenção aberta
       await conexao.query(`
-        UPDATE patinetes p SET status = 'livre', bateria = 100
+        UPDATE patinetes p SET status = 'livre'
          WHERE p.id = $1 AND p.status = 'manutencao'
            AND NOT EXISTS (SELECT 1 FROM manutencoes m WHERE m.patinete_id = p.id AND m.status = 'em_manutencao')`,
         [atual.patineteId]);
@@ -616,7 +610,7 @@ async function liberarManutencao(patineteId) {
     if (!patinete) throw falha("Patinete não encontrado");
     if (patinete.status !== "manutencao") throw falha(`O patinete ${patinete.codigo} não está em manutenção.`);
 
-    await conexao.query("UPDATE patinetes SET status = 'livre', bateria = 100 WHERE id = $1", [patinete.id]);
+    await conexao.query("UPDATE patinetes SET status = 'livre' WHERE id = $1", [patinete.id]);
     await conexao.query(`
       UPDATE manutencoes SET status = 'concluida', data_liberacao = now()
        WHERE id = (SELECT id FROM manutencoes WHERE patinete_id = $1 AND data_liberacao IS NULL ORDER BY id DESC LIMIT 1)`,
@@ -798,7 +792,7 @@ async function obterResumoGeral(filtro = null) {
       SELECT pagamento, SUM(valor_total) AS total FROM locacoes l WHERE ${filtroLoc} GROUP BY pagamento ORDER BY pagamento`);
 
     const usoPorPatinete = await lista(`
-      SELECT p.id, p.codigo, p.modelo, p.bateria, p.status, COALESCE(pt.nome, 'Sem ponto') AS "pontoNome",
+      SELECT p.id, p.codigo, p.modelo, p.status, COALESCE(pt.nome, 'Sem ponto') AS "pontoNome",
              COALESCE(lc.total, 0) AS "totalLocacoes", COALESCE(lc.faturamento, 0) AS "faturamentoGerado",
              COALESCE(mc.gasto, 0) AS "gastoManutencao", COALESCE(lc.faturamento, 0) - COALESCE(mc.gasto, 0) AS "lucroLiquido"
         FROM patinetes p

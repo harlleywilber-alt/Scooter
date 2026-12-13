@@ -167,7 +167,7 @@ function abrirModalRemoverPatinete() {
       <label class="remocao-item ${bloqueado ? "bloqueado" : ""}" data-ponto="${escaparHtml(ponto)}">
         <input type="checkbox" value="${b.id}" data-codigo="${escaparHtml(b.codigo || `PAT${b.id}`)}" ${bloqueado ? "disabled" : ""} onchange="aoMarcarRemocao(this)">
         <span class="remocao-codigo">${escaparHtml(b.codigo || `Patinete ${b.id}`)}</span>
-        <span class="remocao-info">${escaparHtml(ponto)} · ${b.bateria ?? 0}%</span>
+        <span class="remocao-info">${escaparHtml(ponto)}</span>
         <span class="remocao-status status-${b.status}">${DESCRICAO_STATUS[b.status] || b.status}</span>
       </label>`;
   }).join("");
@@ -607,7 +607,7 @@ function abrirModalManutencao(id) {
   c.innerHTML = `
     <h3>Enviar para Manutenção</h3>
     <p class="modal-subtitle" style="color:var(--muted); margin-bottom:15px;">Patinete ${b.id} (${b.pontoNome || "Ponto"})</p>
-    <input id="motivoManutencao" placeholder="Motivo da manutenção (ex: Freio, Pneu, Bateria)">
+    <input id="motivoManutencao" placeholder="Motivo da manutenção (ex: Freio, Pneu, Farol)">
     ${campoValor}
     
     <div class="modal-actions-2">
@@ -657,7 +657,7 @@ function abrirLiberarManutencao(id) {
   c.innerHTML = `
     <h3>Liberar da Manutenção</h3>
     <p class="modal-subtitle" style="color:var(--muted); margin-bottom:15px;">Patinete ${b.id}</p>
-    <p>O patinete será marcado como <b>Disponível</b> e bateria recarregada para <b>100%</b>.</p>
+    <p>O patinete será marcado como <b>Disponível</b> e volta para a frota.</p>
     
     <div class="modal-actions-2" style="margin-top:20px;">
       <button class="btn-modal-green" onclick="confirmarLiberarManutencao(${id})">Confirmar e Liberar</button>

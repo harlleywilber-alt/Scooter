@@ -142,7 +142,7 @@ O sistema usa um esquema relacional no PostgreSQL ([server/database.sql](server/
 |--------|----------|-----------------|
 | `pontos` | Pontos de distribuição | — |
 | `usuarios` | Administradores e operadores (senha com hash PBKDF2) | `ponto_id` → pontos |
-| `patinetes` | Frota, bateria e status | `ponto_id` → pontos |
+| `patinetes` | Frota e status | `ponto_id` → pontos |
 | `clientes` | Clientes, identificados pelo telefone | — |
 | `locacoes` | Locações, valores e multas | patinetes, clientes, pontos, usuarios |
 | `manutencoes` | Manutenções e custos | patinetes, pontos, usuarios |
@@ -152,7 +152,7 @@ O sistema usa um esquema relacional no PostgreSQL ([server/database.sql](server/
 O próprio banco garante as regras principais:
 
 - **Chaves estrangeiras**: não existe locação de cliente ou patinete inexistente.
-- **CHECK**: status, bateria (0–100), forma de pagamento e valores não negativos.
+- **CHECK**: status, forma de pagamento e valores não negativos.
 - **Índice único parcial**: um patinete nunca tem duas locações ativas ao mesmo tempo.
 - **Transações com `SELECT ... FOR UPDATE`**: alugar, devolver e enviar para manutenção travam só os patinetes envolvidos, então vários operadores trabalham ao mesmo tempo sem perder dados.
 - **`NUMERIC(10,2)`** para dinheiro e **`TIMESTAMPTZ`** para datas.

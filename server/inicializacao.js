@@ -130,12 +130,12 @@ async function criarDadosIniciais(conexao) {
       (2, 'Hidrolandia', 'Praça lago'),
       (3, 'Teste', 'Sem localização')`);
   await conexao.query(`
-    INSERT INTO patinetes (id, codigo, modelo, bateria, ponto_id) VALUES
-      (1, 'PAT001', 'E-Scooter Pro Max', 100, 2), (2, 'PAT002', 'E-Scooter Pro Max', 85, 2),
-      (3, 'PAT003', 'E-Scooter Urban', 90, 2),    (4, 'PAT004', 'E-Scooter Urban', 70, 2),
-      (5, 'PAT005', 'E-Scooter Lite', 95, NULL),  (6, 'PAT006', 'E-Scooter Lite', 100, NULL),
-      (7, 'PAT007', 'E-Scooter Lite', 100, 3),    (8, 'PAT008', 'E-Scooter Urban', 95, 3),
-      (9, 'PAT009', 'E-Scooter Pro Max', 100, 3), (10, 'PAT010', 'E-Scooter Pro Max', 100, 1)`);
+    INSERT INTO patinetes (id, codigo, modelo, ponto_id) VALUES
+      (1, 'PAT001', 'E-Scooter Pro Max', 2), (2, 'PAT002', 'E-Scooter Pro Max', 2),
+      (3, 'PAT003', 'E-Scooter Urban', 2),   (4, 'PAT004', 'E-Scooter Urban', 2),
+      (5, 'PAT005', 'E-Scooter Lite', NULL), (6, 'PAT006', 'E-Scooter Lite', NULL),
+      (7, 'PAT007', 'E-Scooter Lite', 3),    (8, 'PAT008', 'E-Scooter Urban', 3),
+      (9, 'PAT009', 'E-Scooter Pro Max', 3), (10, 'PAT010', 'E-Scooter Pro Max', 1)`);
   await salvarConfiguracoes(conexao, CONFIG_PADRAO);
   await ajustarSequencias(conexao);
   console.log("[banco] Banco criado com os dados iniciais.");
@@ -191,9 +191,8 @@ async function migrarDadosLegados(conexao, dados) {
     const codigo = texto(p.codigo, 20, `PAT${String(id).padStart(3, "0")}`);
     const status = p.status === "manutencao" ? "manutencao" : (["locado", "atrasado"].includes(p.status) ? "locado" : "livre");
     await conexao.query(
-      "INSERT INTO patinetes (id, codigo, modelo, bateria, status, ponto_id, criado_em) VALUES ($1, $2, $3, $4, $5, $6, $7)",
-      [id, codigo, texto(p.modelo, 60, "E-Scooter Pro Max"), Math.round(numero(p.bateria, 0, 100, 100)), status,
-       pontoValido(p.pontoId), dataOuAgora(p.criadoEm)]);
+      "INSERT INTO patinetes (id, codigo, modelo, status, ponto_id, criado_em) VALUES ($1, $2, $3, $4, $5, $6)",
+      [id, codigo, texto(p.modelo, 60, "E-Scooter Pro Max"), status, pontoValido(p.pontoId), dataOuAgora(p.criadoEm)]);
     patinetes.set(id, codigo);
   }
 
