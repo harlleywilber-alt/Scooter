@@ -36,11 +36,12 @@
 ## Integrante 1: Slide 1, abertura (0:00 – 1:30)
 
 > Boa tarde a todos. Nós somos [nomes] e vamos apresentar o **E-Scooter GO**, um sistema web de gestão
-> e locação de patinetes elétricos.
+> de **locação recreativa** de patinetes elétricos.
 >
-> Os patinetes elétricos viraram uma opção comum de mobilidade urbana. Mas, por trás de cada patinete
-> alugado, existe uma operação que precisa ser controlada: qual patinete está livre, quem alugou, por
-> quanto tempo, se devolveu atrasado, quanto deve pagar de multa e quais patinetes estão em manutenção.
+> Funciona assim: o cliente vai até um ponto de retirada, escolhe por quanto tempo quer andar, paga e
+> sai com o patinete. Quando o tempo acaba, ele devolve o patinete **no mesmo ponto**. Por trás disso
+> existe uma operação que precisa ser controlada: qual patinete está livre, quem alugou, por quanto
+> tempo, se devolveu atrasado, quanto deve pagar de multa e quais patinetes estão em manutenção.
 >
 > **O problema** é que muitas empresas pequenas ainda fazem esse controle em planilhas e anotações.
 > Isso gera perda de informação, erros no cálculo da cobrança e até o mesmo patinete alugado para
@@ -61,9 +62,10 @@
 > Já o **operador** trabalha em um único ponto: ele só vê os patinetes daquele ponto, inicia e finaliza
 > as locações e registra manutenções. Esse controle de acesso por perfil se chama **RBAC**.
 >
-> Nas funcionalidades, temos o controle da **frota**, com status, bateria e local de cada patinete.
-> As **locações** têm cronômetro em tempo real. Na devolução, a **multa por atraso** é calculada
-> automaticamente pelo servidor, por minuto de atraso. Temos o registro de **manutenções** com
+> Nas funcionalidades, temos o controle da **frota**: cada patinete aparece como disponível, alugado
+> ou em manutenção. Na **locação**, o cliente escolhe o tempo, e um cronômetro mostra quanto falta.
+> Quando o tempo acaba, ele devolve o patinete no mesmo ponto. Se passar do tempo, a **multa por
+> atraso** é calculada automaticamente pelo servidor, por minuto de atraso. Temos o registro de **manutenções** com
 > prioridade e custo, os **pontos de retirada** e os **relatórios** de faturamento, gastos e lucro,
 > que podem ser exportados em Excel, CSV ou PDF.
 >
@@ -120,7 +122,7 @@
 ### Integrante 2: Demo 1, operador faz uma locação (6:00 – 8:00)
 
 O que mostrar, na aba do **operador**:
-1. A tela de patinetes: os cards com status, bateria e ponto, e os filtros.
+1. A tela de patinetes: os cards com o status de cada patinete (disponível, alugado, em manutenção) e os filtros.
 2. Iniciar uma locação: escolher um patinete livre, preencher nome e telefone do cliente,
    tempo e forma de pagamento, e confirmar.
 3. O aviso verde de sucesso e o **cronômetro** começando no card.
@@ -159,12 +161,14 @@ O que mostrar, na aba do **administrador**:
 
 ## Integrante 5: Slide 5, resultados e conclusão (12:00 – 13:30)
 
-> Para resumir o resultado: o projeto tem cerca de **10.700 linhas de código**, **37 rotas** na API,
-> **9 tabelas** no banco e foi validado com **82 cenários de teste automatizados**, além de testes no
-> navegador e em telas de celular.
+> Como resultado, o E-Scooter GO entrega quatro ganhos para a empresa. Primeiro, **tudo em um só
+> lugar**: frota, locações, manutenções e relatórios no mesmo sistema. Segundo, **sem locação dupla**:
+> um patinete só pode estar com um cliente por vez. Terceiro, **cobrança correta**: o preço e a multa
+> são calculados pelo servidor, sem conta manual. E quarto, **dados protegidos**, com senhas
+> criptografadas e acesso de acordo com o perfil de cada usuário.
 >
-> **Concluímos** que o sistema cumpre o objetivo proposto: centraliza a operação, evita perda de dados
-> e locação dupla, calcula as cobranças sem erro e protege as informações dos usuários.
+> **Concluímos** que o sistema cumpre o objetivo proposto: troca as planilhas e anotações por um
+> sistema único, confiável e fácil de usar, pronto para a rotina de uma empresa de locação recreativa.
 >
 > Como **próximos passos**, queremos incluir os testes no repositório com integração contínua, usar
 > WebSockets para atualização em tempo real, oferecer recuperação de senha e login em dois fatores e
